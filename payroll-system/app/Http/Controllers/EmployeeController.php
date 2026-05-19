@@ -65,6 +65,83 @@ class EmployeeController extends Controller
             'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
+         /*
+    |--------------------------------------------------------------------------
+    | 2. Check for Duplicate Employee
+    |--------------------------------------------------------------------------
+    | Prevent creating an employee if ALL important personal details already
+    | exist in the database.
+    */
+    $existingEmployee = Employee::where('first_name', $request->first_name)
+        ->where('middle_name', $request->middle_name)
+        ->where('last_name', $request->last_name)
+        ->where('date_of_birth', $request->date_of_birth)
+        ->where('sex', $request->sex)
+        ->first();
+
+    if ($existingEmployee) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'duplicate' =>
+                    'This employee already exists in the database. Duplicate records are not allowed.'
+            ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 3. Additional Duplicate Checks for Government IDs
+    |--------------------------------------------------------------------------
+    */
+    if ($request->filled('sss_num')) {
+        $existingSSS = Employee::where('sss_num', $request->sss_num)->first();
+        if ($existingSSS) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'sss_num' => 'The SSS Number is already assigned to another employee.'
+                ]);
+        }
+    }
+
+    if ($request->filled('philhealth_num')) {
+        $existingPhilHealth = Employee::where('philhealth_num', $request->philhealth_num)->first();
+        if ($existingPhilHealth) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'philhealth_num' => 'The PhilHealth Number is already assigned to another employee.'
+                ]);
+        }
+    }
+
+    if ($request->filled('pagibig_num')) {
+        $existingPagibig = Employee::where('pagibig_num', $request->pagibig_num)->first();
+        if ($existingPagibig) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'pagibig_num' => 'The Pag-IBIG Number is already assigned to another employee.'
+                ]);
+        }
+    }
+
+    if ($request->filled('phone')) {
+        $existingPhone = Employee::where('contact_info', $request->phone)->first();
+        if ($existingPhone) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'phone' => 'This contact number is already used by another employee.'
+                ]);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 4. Save Employee
+    |--------------------------------------------------------------------------
+    */
         try {
             DB::transaction(function () use ($request) {
                 // Handle photo upload

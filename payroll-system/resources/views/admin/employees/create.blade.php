@@ -33,6 +33,13 @@
             </div>
         @endif
 
+        @if($errors->has('duplicate'))
+            <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            alert("{{ $errors->first('duplicate') }}");
+        });
+            </script>
+        @endif
         <form action="{{ route('employees.store') }}" method="POST" enctype="multipart/form-data" class="employee-form">
             @csrf
 
