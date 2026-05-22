@@ -2,8 +2,9 @@
 .modal-overlay, .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -18,14 +19,14 @@
 }
 
 .modal-content {
-    background: white;
+    background: var(--bg-surface);
     width: 95%;
     max-width: 500px;
     border-radius: 1rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
     transform: scale(0.95);
     transition: all 0.2s ease-out;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--glass-border);
     overflow: hidden;
 }
 
@@ -38,13 +39,13 @@
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--glass-border);
 }
 
 .modal-title {
     font-size: 1.125rem;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--text-main);
     margin: 0;
 }
 
@@ -53,12 +54,12 @@
 }
 
 .modal-footer {
-    background: #f8fafc;
+    background: var(--bg-dark);
     padding: 1rem 1.5rem;
     display: flex;
     justify-content: flex-end;
     gap: 0.75rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--glass-border);
 }
 
 /* Button Styles */
@@ -77,14 +78,14 @@
 }
 
 .btn-modal-secondary, .btn-secondary {
-    background: white;
-    border-color: #cbd5e1;
-    color: #475569;
+    background: var(--bg-surface);
+    border-color: var(--glass-border);
+    color: var(--text-main);
 }
 
 .btn-modal-secondary:hover, .btn-secondary:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
+    background: var(--bg-dark);
+    border-color: var(--slate-400);
 }
 
 .btn-modal-danger, .btn-danger {
@@ -107,30 +108,4 @@
 
 .btn-full {
     width: 100% !important;
-}
-
-
-/* Dark Mode Overrides */
-.dark-mode .modal-content {
-    background: #1e293b;
-    border-color: #334155;
-}
-
-.dark-mode .modal-header, .dark-mode .modal-footer {
-    background: #0f172a;
-    border-color: #334155;
-}
-
-.dark-mode .modal-title {
-    color: #f8fafc;
-}
-
-.dark-mode .btn-modal-secondary, .dark-mode .btn-secondary {
-    background: #1e293b;
-    border-color: #334155;
-    color: #f8fafc;
-}
-
-.dark-mode .btn-modal-secondary:hover, .dark-mode .btn-secondary:hover {
-    background: #334155;
 }

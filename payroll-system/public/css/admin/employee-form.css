@@ -4,11 +4,11 @@
 }
 
 .form-card {
-    background: white;
-    border: 1px solid #e2e8f0;
+    background: var(--bg-surface);
+    border: 1px solid var(--glass-border);
     border-radius: 1.25rem;
     padding: 2rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .form-section-header {
@@ -25,7 +25,7 @@
 .form-section-header h3 {
     font-size: 1.125rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-main);
     letter-spacing: -0.01em;
 }
 
@@ -62,75 +62,51 @@
 .form-label {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #64748b;
+    color: var(--text-muted);
 }
 
 .form-input, .form-select {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--bg-dark);
+    border: 1px solid var(--glass-border);
     border-radius: 0.75rem;
     padding: 0.625rem 1rem;
     font-size: 0.875rem;
-    color: #0f172a;
+    color: var(--text-main);
     transition: all 0.2s;
     width: 100%;
 }
 
 .form-input:focus, .form-select:focus {
-    background: white;
+    background: var(--bg-dark);
     border-color: #3b82f6;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
     outline: none;
 }
 
+.form-select option {
+    background: var(--bg-surface);
+    color: var(--text-main);
+}
+
 .readonly-field {
-    background: #f1f5f9;
+    background: var(--glass-bg);
     cursor: not-allowed;
-    color: #64748b;
+    color: var(--text-muted);
+    opacity: 0.8;
 }
 
 .avatar-placeholder {
-    background: #f1f5f9;
-    border: 2px dashed #cbd5e1;
+    background: var(--bg-dark);
+    border: 2px dashed var(--glass-border);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
 
-/* Dark Mode Overrides */
-.dark-mode .form-card {
-    background: #1e293b;
-    border-color: #334155;
-}
-
-.dark-mode .form-section-header h3 {
-    color: #f8fafc;
-}
-
-.dark-mode .form-label {
-    color: #94a3b8;
-}
-
-.dark-mode .form-input, .dark-mode .form-select {
-    background: #0f172a;
-    border-color: #334155;
-    color: #f8fafc;
-}
-
-.dark-mode .form-input:focus, .dark-mode .form-select:focus {
-    border-color: #3b82f6;
-    background: #0f172a;
-}
-
-.dark-mode .readonly-field {
-    background: #0f172a;
-    color: #64748b;
-}
-
-.dark-mode .avatar-placeholder {
-    background: #0f172a;
-    border-color: #334155;
+/* Edit Modal Scroll Area Background */
+.edit-modal-body {
+    background: var(--bg-dark);
 }
 
 /* Residency and specific section spacing */
@@ -203,4 +179,3 @@
     font-size: 0.8125rem;
     list-style: inside;
 }
-
