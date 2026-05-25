@@ -6,13 +6,13 @@ use Illuminate\Http\Request;
 use App\Models\Employee;
 use App\Models\Attendance;
 use App\Models\Payroll;
+use App\Services\PayrollService;
 
 class PayrollController extends Controller
 {
     public function index()
     {
         $employees = Employee::with(['department', 'position'])->get();
-
         $payrolls = Payroll::with('employee')->latest()->get();
 
         return view('admin.employees.payroll_run', compact('employees', 'payrolls'));
@@ -22,96 +22,120 @@ class PayrollController extends Controller
     {
         $request->validate([
             'from' => 'required|date',
-            'to' => 'required|date',
+            'to'   => 'required|date',
         ]);
-
-        $from = $request->from;
-        $to = $request->to;
 
         $employees = Employee::where('status', 'active')->get();
 
-        return view('admin.payroll.summary', compact(
-            'employees',
-            'from',
-            'to'
-        ));
+        return view('admin.payroll.summary', [
+            'employees' => $employees,
+            'from' => $request->from,
+            'to' => $request->to,
+        ]);
     }
 
-    public function runForEmployee(Employee $employee, $from, $to)
-    {
-        // Fetch Attendances
+    public function runForEmployee(
+        Employee $employee,
+        $from,
+        $to,
+        PayrollService $payrollService
+    ) {
+        /*
+        |----------------------------------
+        | 1. ATTENDANCE
+        |----------------------------------
+        */
         $attendances = Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$from, $to])
             ->get();
 
-        // Calculate Working Days & Absences
-        $daysWorked = $attendances
-            ->where('status', 'Present')
-            ->count();
-
-        $absentDays = $attendances
-            ->where('status', 'Absent')
-            ->count();
+        $daysWorked = $attendances->where('status', 'Present')->count();
+        $absentDays = $attendances->where('status', 'Absent')->count();
 
         $totalLateMinutes = $attendances->sum('late_minutes');
-
         $totalUndertimeMinutes = $attendances->sum('undertime_minutes');
 
-        // Salary Rates
+        /*
+        |----------------------------------
+        | 2. SALARY COMPUTATION
+        |----------------------------------
+        */
         $dailyRate = $employee->daily_rate;
+
+        $basicSalary = $dailyRate * $daysWorked;
+
         $hourlyRate = $dailyRate / 8;
         $minuteRate = $hourlyRate / 60;
 
-        // Earnings
-        $basicSalary = $dailyRate * $daysWorked;
-
-        // Deductions
         $absenceDeduction = $dailyRate * $absentDays;
-
         $lateDeduction = $minuteRate * $totalLateMinutes;
-
         $undertimeDeduction = $minuteRate * $totalUndertimeMinutes;
 
-        // Government Contributions
-        $sss = 300;
-        $philhealth = 200;
-        $hdmf = 100;
-        $tax = 500;
+        /*
+        |----------------------------------
+        | 3. GOVERNMENT CONTRIBUTIONS
+        |----------------------------------
+        */
+        $breakdown = $payrollService->compute($employee, $basicSalary);
 
+        $sss = $breakdown['sss']['employee_share'] ?? 0;
+        $philhealth = $breakdown['philhealth']['employee_share'] ?? 0;
+        $pagibig = $breakdown['pagibig']['employee_share'] ?? 0;
+
+        /*
+        |----------------------------------
+        | 4. TOTAL DEDUCTIONS
+        |----------------------------------
+        */
         $totalDeductions =
             $absenceDeduction +
             $lateDeduction +
             $undertimeDeduction +
             $sss +
             $philhealth +
-            $hdmf +
-            $tax;
+            $pagibig;
 
+        /*
+        |----------------------------------
+        | 5. NET PAY
+        |----------------------------------
+        */
         $grossSalary = $basicSalary;
-
         $netPay = $grossSalary - $totalDeductions;
 
-        // Save Payroll
+        /*
+        |----------------------------------
+        | 6. SAVE PAYROLL
+        |----------------------------------
+        */
         $payroll = Payroll::create([
             'employee_id' => $employee->id,
             'from_date' => $from,
             'to_date' => $to,
+
             'days_worked' => $daysWorked,
             'absent_days' => $absentDays,
             'late_minutes' => $totalLateMinutes,
             'undertime_minutes' => $totalUndertimeMinutes,
+
             'gross_salary' => $grossSalary,
             'total_deductions' => $totalDeductions,
             'net_pay' => $netPay,
+
             'sss' => $sss,
             'philhealth' => $philhealth,
-            'hdmf' => $hdmf,
-            'tax' => $tax,
+            'hdmf' => $pagibig,
         ]);
 
-        return view('admin.payroll.payslip', compact(
-            'employee',
-            'payroll'
-        ));
+        /*
+        |----------------------------------
+        | 7. RETURN PAYSLIP
+        |----------------------------------
+        */
+        return view('admin.payroll.payslip', [
+            'employee' => $employee,
+            'payroll' => $payroll,
+            'breakdown' => $breakdown,
+        ]);
     }
 }
