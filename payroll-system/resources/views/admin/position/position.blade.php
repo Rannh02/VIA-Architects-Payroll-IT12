@@ -70,7 +70,7 @@
                                 <form action="{{ route('position.destroy', $pos->position_id) }}" method="POST"
                                     onsubmit="return confirm('Delete this position?')">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="department-action-link delete-link">Delete</button>
+                                    <button type="submit" class="position-action-link delete-link">Delete</button>
                                 </form>
                             </div>
                         </td>
