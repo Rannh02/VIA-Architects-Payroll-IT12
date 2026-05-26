@@ -41,7 +41,6 @@
                     <th>#</th>
                     <th>Salary From (₱)</th>
                     <th>Salary To (₱)</th>
-                    <th>Contribution Rate (%)</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -51,7 +50,6 @@
                         <td>{{ $index + 1 }}</td>
                         <td><span class="badge-ph">{{ number_format($row->salary_from, 2) }}</span></td>
                         <td><span class="badge-ph">{{ number_format($row->salary_to, 2) }}</span></td>
-                        <td>{{ number_format($row->contribution_rate, 2) }}%</td>
                         <td>
                             <div class="action-buttons">
                                 <button class="department-action-link"
@@ -59,7 +57,6 @@
                                         {{ $row->philhealth_id }},
                                         '{{ $row->salary_from }}',
                                         '{{ $row->salary_to }}',
-                                        '{{ $row->contribution_rate }}'
                                     )">Edit</button>
                                 <form action="{{ route('philhealth.destroy', $row->philhealth_id) }}" method="POST"
                                     onsubmit="return confirm('Delete this PhilHealth bracket?')">
@@ -98,10 +95,6 @@
                     <input type="number" step="0.01" name="salary_to" class="form-input" placeholder="e.g. 10000.00" value="{{ old('salary_to') }}" required>
                 </div>
             </div>
-            <div class="form-group-full half-width">
-                <label>Contribution Rate (%) <span class="required">*</span></label>
-                <input type="number" step="0.01" name="contribution_rate" class="form-input" placeholder="e.g. 4.00" value="{{ old('contribution_rate') }}" required>
-            </div>
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
                 <button type="submit" class="btn-primary">Save Bracket</button>
@@ -129,10 +122,6 @@
                     <input type="number" step="0.01" name="salary_to" id="edit_salary_to" class="form-input" required>
                 </div>
             </div>
-            <div class="form-group-full half-width">
-                <label>Contribution Rate (%) <span class="required">*</span></label>
-                <input type="number" step="0.01" name="contribution_rate" id="edit_contribution_rate" class="form-input" required>
-            </div>
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
                 <button type="submit" class="btn-primary">Update Bracket</button>
@@ -156,7 +145,6 @@
         form.action = `/philhealth/${id}`;
         document.getElementById('edit_salary_from').value = salaryFrom;
         document.getElementById('edit_salary_to').value = salaryTo;
-        document.getElementById('edit_contribution_rate').value = rate;
         document.getElementById('philhealthEditModal').classList.add('show');
         lucide.createIcons();
     }

@@ -44,6 +44,7 @@
                     <th>Monthly Salary Credit (₱)</th>
                     <th>Employee Share (₱)</th>
                     <th>Employer Share (₱)</th>
+                    <th>Total Contribution (₱)</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -56,6 +57,7 @@
                         <td>{{ number_format($row->monthly_salary_credit, 2) }}</td>
                         <td>{{ number_format($row->employee_share, 2) }}</td>
                         <td>{{ number_format($row->employer_share, 2) }}</td>
+                        <td>{{ number_format($row->total_contribution, 2) }}</td>
                         <td>
                             <div class="action-buttons">
                                 <button class="department-action-link"
@@ -65,7 +67,8 @@
                                         '{{ $row->sss_range_to }}',
                                         '{{ $row->monthly_salary_credit }}',
                                         '{{ $row->employee_share }}',
-                                        '{{ $row->employer_share }}'
+                                        '{{ $row->employer_share }}',
+                                        '{{ $row->total_contribution }}'
                                     )">Edit</button>
                                 <form action="{{ route('sss.destroy', $row->sss_id) }}" method="POST"
                                     onsubmit="return confirm('Delete this SSS bracket?')">
@@ -114,9 +117,11 @@
                     <input type="number" step="0.01" name="employee_share" class="form-input" placeholder="e.g. 225.00" value="{{ old('employee_share') }}" required>
                 </div>
             </div>
-            <div class="form-group-full half-width">
-                <label>Employer Share (₱) <span class="required">*</span></label>
-                <input type="number" step="0.01" name="employer_share" class="form-input" placeholder="e.g. 461.50" value="{{ old('employer_share') }}" required>
+            <div class="form-row">
+                <div class="form-group-full half-width">
+                    <label>Employer Share (₱) <span class="required">*</span></label>
+                    <input type="number" step="0.01" name="employer_share" class="form-input" placeholder="e.g. 461.50" value="{{ old('employer_share') }}" required>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
