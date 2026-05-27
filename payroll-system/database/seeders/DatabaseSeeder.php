@@ -40,5 +40,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\Deduction::updateOrCreate(['deduction_id' => 2], ['deduction_name' => 'PhilHealth']);
         \App\Models\Deduction::updateOrCreate(['deduction_id' => 3], ['deduction_name' => 'Pag-IBIG']);
         \App\Models\Deduction::updateOrCreate(['deduction_id' => 4], ['deduction_name' => 'Tax']);
+
+        $this->call(GovernmentContributionSeeder::class);
     }
 }
