@@ -59,7 +59,7 @@ Route::post('/login', function (Illuminate\Http\Request $request) {
     ])->onlyInput('email');
 });
 Route::middleware(['auth'])->group(function () {
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // route for user dashboard all in sidebar
     Route::get('/user-dashboard', [DashboardController::class, 'userIndex'])->name('user.dashboard');
@@ -78,10 +78,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/my-requests', [LeaveRequestController::class, 'myRequests'])->name('user.my_requests');
 
 
-    Route::middleware(['admin'])->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-        // route for employee controller
+    // route for employee controller
     Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
     Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
     Route::get('/employees/archived', [EmployeeController::class, 'archived'])->name('employees.archived');
@@ -129,26 +126,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/approval_workflow', [LeaveRequestController::class, 'index'])->name('approval_workflow.index');
     Route::patch('/approval_workflow/{leaveRequest}/status', [LeaveRequestController::class, 'updateStatus'])->name('approval_workflow.status');
 
-    }); // End of admin routes
-
     Route::post('/notifications/clear', [LeaveRequestController::class, 'clearNotifications'])->name('notifications.clear');
     Route::post('/notifications/mark-as-viewed', [LeaveRequestController::class, 'markAsViewed'])->name('notifications.viewed');
 
-    Route::middleware(['admin'])->group(function () {
-        Route::get('/reports', function () {
-        $totalPayrollCost = \App\Models\Payroll::sum('gross_pay');
-        $taxesWithheld = \App\Models\Payroll::sum('total_deductions');
-        $totalOvertime = \App\Models\Attendance::sum('overtime_hours');
-        $pendingLeaves = \App\Models\Leave_Request::where('status', 'Pending')->count();
-
-        return view('admin.reports.reports', compact(
-            'totalPayrollCost',
-            'taxesWithheld',
-            'totalOvertime',
-            'pendingLeaves'
-        ));
-        })->name('reports.index');
-    });
+    Route::get('/reports', function () {
+        return view('admin.reports.reports');
+    })->name('reports.index');
 
     Route::get('/profile/settings', function () {
         if (Auth::user()->role === 'admin') {

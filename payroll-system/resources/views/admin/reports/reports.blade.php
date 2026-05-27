@@ -57,8 +57,8 @@
                             <i data-lucide="banknote" class="h-5 w-5"></i>
                         </div>
                     </div>
-                    <div class="stat-value">₱ {{ number_format($totalPayrollCost, 2) }}</div>
-                    <div class="stat-badge badge-emerald mt-2">
+                    <div class="stat-value">₱ 1,245,000</div>
+                    <div class="stat-badge badge-emerald mt-2 inline-block">
                         <i data-lucide="trending-up" class="inline h-3 w-3 mr-1"></i>
                         2.4% vs last month
                     </div>
@@ -66,13 +66,13 @@
                 
                 <div class="stat-card">
                     <div class="stat-header">
-                        <span class="stat-label">Total Deductions</span>
+                        <span class="stat-label">Taxes Withheld</span>
                         <div class="stat-icon stat-icon-amber">
                             <i data-lucide="landmark" class="h-5 w-5"></i>
                         </div>
                     </div>
-                    <div class="stat-value">₱ {{ number_format($taxesWithheld, 2) }}</div>
-                    <div class="stat-badge badge-muted mt-2">
+                    <div class="stat-value">₱ 185,200</div>
+                    <div class="stat-badge badge-muted mt-2 inline-block">
                         <i data-lucide="minus" class="inline h-3 w-3 mr-1"></i>
                         No change
                     </div>
@@ -85,8 +85,8 @@
                             <i data-lucide="clock" class="h-5 w-5"></i>
                         </div>
                     </div>
-                    <div class="stat-value">{{ number_format($totalOvertime, 2) }}</div>
-                    <div class="stat-badge badge-emerald mt-2">
+                    <div class="stat-value">342</div>
+                    <div class="stat-badge badge-emerald mt-2 inline-block">
                         <i data-lucide="trending-down" class="inline h-3 w-3 mr-1"></i>
                         12% decrease
                     </div>
@@ -99,8 +99,8 @@
                             <i data-lucide="calendar-clock" class="h-5 w-5"></i>
                         </div>
                     </div>
-                    <div class="stat-value">{{ $pendingLeaves }}</div>
-                    <div class="stat-badge badge-amber mt-2">
+                    <div class="stat-value">14</div>
+                    <div class="stat-badge badge-amber mt-2 inline-block">
                         <i data-lucide="alert-circle" class="inline h-3 w-3 mr-1"></i>
                         Requires attention
                     </div>
