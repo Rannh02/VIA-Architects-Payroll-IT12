@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id('philhealth_id')->autoIncrement();
             $table->decimal('salary_from', 10, 2);
             $table->decimal('salary_to', 10, 2);
-            $table->decimal('total_contribution', 10, 2);
+            $table->decimal('contribution_rate', 5, 2);
             
             $table->timestamps();
         });

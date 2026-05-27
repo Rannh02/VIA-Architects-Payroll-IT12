@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('pagibig', function (Blueprint $table) {
             $table->id('pagibig_id')->autoIncrement();
-            $table->decimal('employee_rate', 5, 2)->default(1.00);
-            $table->decimal('employer_rate', 5, 2)->default(2.00);
-            $table->decimal('maximum_contribution', 10, 2)->default(100.00);
+            $table->decimal('salary_from', 10, 2);
+            $table->decimal('salary_to', 10, 2);
+
+            $table->decimal('employee_rate', 5, 2);
+            $table->decimal('employer_rate', 5, 2);
+            $table->decimal('maximum_contribution', 10, 2)->nullable();
             $table->timestamps();
         });
     }

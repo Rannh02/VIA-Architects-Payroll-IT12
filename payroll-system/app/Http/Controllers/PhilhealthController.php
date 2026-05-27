@@ -7,80 +7,81 @@ use Illuminate\Http\Request;
 
 class PhilhealthController extends Controller
 {
+    /**
+     * Display a listing of the resource.
+     */
     public function index()
     {
         $philhealth = Philhealth::all();
         return view('admin.Government Contribution.philhealth.index', compact('philhealth'));
     }
 
+    /**
+     * Show the form for creating a new resource.
+     */
     public function create()
     {
-        return view('admin.Government Contribution.philhealth.create');
+        return view('admin.Government Contribution.philhealth.index');
     }
 
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'salary_from' => 'required|numeric',
-            'salary_to'   => 'required|numeric',
+        $request->validate([
+            'salary_from'       => 'required|numeric',
+            'salary_to'         => 'required|numeric',
+            'contribution_rate' => 'required|numeric',
         ]);
 
-        $data = $this->computePhilhealth($validated['salary_from']);
-
-        Philhealth::create(array_merge($validated, $data));
+        Philhealth::create($request->all());
 
         return redirect()->route('philhealth.index')
             ->with('success', 'PhilHealth record added successfully.');
     }
 
+    /**
+     * Display the specified resource.
+     */
     public function show(Philhealth $philhealth)
     {
-        return view('admin.Government Contribution.philhealth.show', compact('philhealth'));
+        return view('admin.Government Contribution.philhealth.index', compact('philhealth'));
     }
 
+    /**
+     * Show the form for editing the specified resource.
+     */
     public function edit(Philhealth $philhealth)
     {
-        return view('admin.Government Contribution.philhealth.edit', compact('philhealth'));
+        return view('admin.Government Contribution.philhealth.index', compact('philhealth'));
     }
 
+    /**
+     * Update the specified resource in storage.
+     */
     public function update(Request $request, Philhealth $philhealth)
     {
-        $validated = $request->validate([
-            'salary_from' => 'required|numeric',
-            'salary_to'   => 'required|numeric',
+        $request->validate([
+            'salary_from'       => 'required|numeric',
+            'salary_to'         => 'required|numeric',
+            'contribution_rate' => 'required|numeric',
         ]);
 
-        $data = $this->computePhilhealth($validated['salary_from']);
-
-        $philhealth->update(array_merge($validated, $data));
+        $philhealth->update($request->all());
 
         return redirect()->route('philhealth.index')
-            ->with('success', 'PhilHealth updated successfully.');
+            ->with('success', 'PhilHealth record updated successfully.');
     }
 
+    /**
+     * Remove the specified resource from storage.
+     */
     public function destroy(Philhealth $philhealth)
     {
         $philhealth->delete();
 
         return redirect()->route('philhealth.index')
             ->with('success', 'PhilHealth record deleted successfully.');
-    }
-
-    /**
-     * CORE PHILHEALTH COMPUTATION
-     */
-    private function computePhilhealth($salary)
-    {
-        // Apply salary limits
-        $salary = max(10000, min($salary, 100000));
-
-        // 5% contribution
-        $total = $salary * 0.05;
-
-        return [
-            'total_contribution' => $total,
-            'employee_share' => $total / 2,
-            'employer_share' => $total / 2,
-        ];
     }
 }

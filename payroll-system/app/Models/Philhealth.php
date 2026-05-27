@@ -12,12 +12,12 @@ class Philhealth extends Model
     protected $fillable = [
         'salary_from',
         'salary_to',
-        'total_contribution'
+        'contribution_rate'
     ];
 
     protected $casts = [
         'salary_from' => 'decimal:2',
         'salary_to' => 'decimal:2',
-        'total_contribution' => 'decimal:2'
+        'contribution_rate' => 'decimal:2'
     ];
 }

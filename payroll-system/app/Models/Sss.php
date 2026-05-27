@@ -15,9 +15,7 @@ class Sss extends Model
         'sss_range_to',
         'monthly_salary_credit',
         'employee_share',
-        'employer_share',
-        'total_contribution'
-
+        'employer_share'
         ];
 
     protected $casts = [
@@ -25,8 +23,7 @@ class Sss extends Model
         'sss_range_to' => 'decimal:2',
         'monthly_salary_credit' => 'decimal:2',
         'employee_share' => 'decimal:2',
-        'employer_share' => 'decimal:2',
-        'total_contribution' => 'decimal:2'
+        'employer_share' => 'decimal:2'
     ];
 }
 
