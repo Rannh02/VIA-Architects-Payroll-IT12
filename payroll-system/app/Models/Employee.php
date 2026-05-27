@@ -88,4 +88,10 @@ class Employee extends Model
 
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=3b82f6&color=ffffff';
     }
+
+    public function getDailyRateAttribute()
+    {
+        $monthlySalary = $this->salary_rate ?? ($this->position->basic_salary ?? 0);
+        return $monthlySalary > 0 ? round($monthlySalary / 22, 2) : 0;
+    }
 }

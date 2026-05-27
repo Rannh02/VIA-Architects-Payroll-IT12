@@ -150,10 +150,10 @@
             new Chart(payrollCtx, {
                 type: 'bar',
                 data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    labels: @json($payrollLabels),
                     datasets: [{
                         label: 'Expense (₱)',
-                        data: [120000, 150000, 140000, 180000, 170000, 210000],
+                        data: @json($payrollData),
                         backgroundColor: '#3b82f6',
                         borderRadius: 8,
                         barThickness: 20
@@ -184,7 +184,7 @@
                 data: {
                     labels: ['Approved', 'Pending', 'Rejected'],
                     datasets: [{
-                        data: [65, 20, 15],
+                        data: @json($leaveChartData),
                         backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
                         borderWidth: 0,
                         hoverOffset: 4

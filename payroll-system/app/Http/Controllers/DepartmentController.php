@@ -41,9 +41,16 @@ class DepartmentController extends Controller
     /**
      * Remove the specified department from storage.
      */
-    public function destroy(Department $department)
+   public function destroy(Department $department)
     {
-        $department->delete();
-        return redirect()->route('department.index')->with('success', 'Department deleted successfully.');
+    if ($department->positions()->count() > 0) {
+        return redirect()->route('department.index')
+            ->with('error', 'Cannot delete department because it has linked positions.');
     }
+
+    $department->delete();
+
+    return redirect()->route('department.index')
+        ->with('success', 'Department deleted successfully.');
+}
 }

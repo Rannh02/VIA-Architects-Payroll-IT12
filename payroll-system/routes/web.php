@@ -12,6 +12,8 @@ use App\Http\Controllers\PagibigController;
 use App\Http\Controllers\TaxController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\ReportsController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -64,18 +66,31 @@ Route::middleware(['auth'])->group(function () {
     // route for user dashboard all in sidebar
     Route::get('/user-dashboard', [DashboardController::class, 'userIndex'])->name('user.dashboard');
 
-    Route::get('/attendance', function () {
-        return view('user.attendance.index');
-    })->name('user.attendance');
+    // Route::get('/attendance', function () {
+    //     return view('user.attendance.index');
+    // })->name('user.attendance');
 
-    Route::get('/payslip', function () {
-        return view('user.payslip.payslip');
-    })->name('user.payslip');
+    //employee attendance view only
+    Route::get('/my-attendance', [AttendanceController::class, 'myAttendance'])->name('user.attendance');
+    Route::get('/my-attendance/report', [AttendanceController::class, 'report'])->name('user.attendance.report');
+    
+    Route::get('/payslip', [PayrollController::class, 'myPayslip'])->name('user.payslip');
+    Route::post('/payroll/run/{employee}/{from}/{to}', [PayrollController::class, 'runForEmployee'])->name('payroll.run');
+    Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview'])->name('payroll.payslip.preview');
 
     Route::get('/leave_form', [LeaveController::class, 'showForm'])->name('user.leave_form');
     Route::post('/leave_form', [LeaveController::class, 'store'])->name('user.leave_form.store');
 
     Route::get('/my-requests', [LeaveRequestController::class, 'myRequests'])->name('user.my_requests');
+
+    //route for manual attendance for employee
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+
+    // User clock-in/out and day status routes
+    Route::post('/my-attendance/clock-in', [AttendanceController::class, 'userClockIn'])->name('user.clock_in');
+    Route::post('/my-attendance/clock-out', [AttendanceController::class, 'userClockOut'])->name('user.clock_out');
+    Route::get('/my-attendance/day-status', [AttendanceController::class, 'getDayStatus'])->name('user.day_status');
 
 
     // route for employee controller
@@ -111,8 +126,9 @@ Route::middleware(['auth'])->group(function () {
 
     //route for pagibig controller
     Route::get('/pagibig', [PagibigController::class, 'index'])->name('pagibig.index');
-    Route::put('/pagibig', [PagibigController::class, 'update'])->name('pagibig.update');
-
+    Route::post('/pagibig', [PagibigController::class, 'store'])->name('pagibig.store');
+    Route::put('/pagibig/update', [PagibigController::class, 'update'])->name('pagibig.update');
+    Route::delete('/pagibig/{pagibig}', [PagibigController::class, 'destroy'])->name('pagibig.destroy');
     //route for tax controller
     Route::get('/tax/index', [TaxController::class, 'index'])->name('tax.index');
     Route::post('/tax', [TaxController::class, 'store'])->name('tax.store');
@@ -120,6 +136,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/tax/{tax}', [TaxController::class, 'destroy'])->name('tax.destroy');
 
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview']);
 
     Route::get('/approval_workflow', [LeaveRequestController::class, 'index'])->name('approval_workflow.index');
     Route::patch('/approval_workflow/{leaveRequest}/status', [LeaveRequestController::class, 'updateStatus'])->name('approval_workflow.status');
@@ -127,9 +144,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/notifications/clear', [LeaveRequestController::class, 'clearNotifications'])->name('notifications.clear');
     Route::post('/notifications/mark-as-viewed', [LeaveRequestController::class, 'markAsViewed'])->name('notifications.viewed');
 
-    Route::get('/reports', function () {
-        return view('admin.reports.reports');
-    })->name('reports.index');
+    Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+    Route::get('/reports/details/{type}', [ReportsController::class, 'details'])->name('reports.details');
+    Route::get('/reports/export/{type}', [ReportsController::class, 'export'])->name('reports.export');
 
     Route::get('/profile/settings', function () {
         if (Auth::user()->role === 'admin') {

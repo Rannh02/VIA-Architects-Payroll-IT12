@@ -16,6 +16,9 @@ class Attendance extends Model
         'time_out',
         'overtime_hours',
         'total_hours',
+        'status',
+        'late_minutes',
+        'undertime_minutes',
         'employee_id',
     ];
 

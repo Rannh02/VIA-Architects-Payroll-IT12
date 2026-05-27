@@ -89,8 +89,14 @@
     </div>
 
     {{-- ── Payroll Records Table ── --}}
-    @if($payrolls->count())
     <div class="employee-table-container">
+        @if(!$employees->count())
+        <div class="empty-payroll">
+            <i data-lucide="inbox" style="width:40px; height:40px; margin-bottom:.75rem; opacity:.4;"></i>
+            <p style="font-weight:600; margin-bottom:.25rem;">No active employees found.</p>
+            <p>Please add employees first before running payroll.</p>
+        </div>
+        @else
         <table class="employee-table" id="payrollTable" style="font-size: 0.75rem;">
             <thead>
                 <tr>
@@ -110,15 +116,17 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($payrolls as $payroll)
+                @foreach($employees as $emp)
                 @php
-                    $emp   = $payroll->employee;
-                    $name  = $emp ? trim($emp->first_name . ' ' . $emp->last_name) : 'Unknown';
-                    $dept  = $emp?->department?->department_name ?? '—';
+                    $payroll = $payrolls->where('employee_id', $emp->employee_id)->first();
+                    $name  = trim($emp->first_name . ' ' . $emp->last_name);
+                    $dept  = $emp->department?->department_name ?? '—';
                     $init  = strtoupper(substr($name, 0, 1));
-                    $period= $payroll->payroll_period_start
+                    $fromVal = request('from', now()->startOfMonth()->toDateString());
+                    $toVal   = request('to', now()->endOfMonth()->toDateString());
+                    $period= $payroll 
                            ? date('M d', strtotime($payroll->payroll_period_start)) . ' – ' . date('M d, Y', strtotime($payroll->payroll_period_end))
-                           : '—';
+                           : date('M d', strtotime($fromVal)) . ' – ' . date('M d, Y', strtotime($toVal));
                 @endphp
                 <tr class="payroll-row" data-name="{{ strtolower($name) }}" data-dept="{{ $dept }}">
                     <td class="employee-id">
@@ -126,29 +134,39 @@
                             <img src="{{ $emp->photo_url }}" alt="" class="employee-avatar" style="object-fit: cover;">
                             <div>
                                 <p class="employee-name">{{ $name }}</p>
-                                @if($emp)
-                                    <p style="font-size:.68rem; color:#94a3b8;">{{ $emp->position?->position_name ?? '' }}</p>
-                                @endif
+                                <p style="font-size:.68rem; color:#94a3b8;">{{ $emp->position?->position_name ?? '' }}</p>
                             </div>
                         </div>
                     </td>
                     <td>{{ $dept }}</td>
                     <td><span class="payroll-period-badge">{{ $period }}</span></td>
-                    <td style="color:#0f172a;">₱{{ number_format($payroll->basic_salary, 2) }}</td>
-                    <td style="color:#0f172a;">₱{{ number_format($payroll->overtime_pay ?? 0, 2) }}</td>
-                    <td style="color:#0f172a; font-weight:600;">₱{{ number_format($payroll->gross_pay, 2) }}</td>
-                    <td style="color:#dc2626;">-₱{{ number_format($payroll->sss ?? 0, 2) }}</td>
-                    <td style="color:#dc2626;">-₱{{ number_format($payroll->philhealth ?? 0, 2) }}</td>
-                    <td style="color:#dc2626;">-₱{{ number_format($payroll->hdmf ?? 0, 2) }}</td>
-                    <td style="color:#dc2626;">-₱{{ number_format($payroll->tax ?? 0, 2) }}</td>
-                    <td style="color:#dc2626;">-₱{{ number_format($payroll->total_deductions, 2) }}</td>
-                    <td style="color:#059669; font-weight:600;">₱{{ number_format($payroll->net_pay, 2) }}</td>
-                    <td>
-                        <a href="#" class="employee-action-link">Payslip</a>
-                    </td>
+                    @if($payroll)
+                        <td style="color:#0f172a;">₱{{ number_format($payroll->basic_salary, 2) }}</td>
+                        <td style="color:#0f172a;">₱{{ number_format($payroll->overtime_pay ?? 0, 2) }}</td>
+                        <td style="color:#0f172a; font-weight:600;">₱{{ number_format($payroll->gross_pay, 2) }}</td>
+                        <td style="color:#dc2626;">-₱{{ number_format($payroll->sss ?? 0, 2) }}</td>
+                        <td style="color:#dc2626;">-₱{{ number_format($payroll->philhealth ?? 0, 2) }}</td>
+                        <td style="color:#dc2626;">-₱{{ number_format($payroll->hdmf ?? 0, 2) }}</td>
+                        <td style="color:#dc2626;">-₱{{ number_format($payroll->tax ?? 0, 2) }}</td>
+                        <td style="color:#dc2626;">-₱{{ number_format($payroll->total_deductions, 2) }}</td>
+                        <td style="color:#059669; font-weight:600;">₱{{ number_format($payroll->net_pay, 2) }}</td>
+                        <td>
+                            <a href="/payroll/payslip-preview?payroll_id={{ $payroll->payroll_id }}" class="employee-action-link">Payslip</a>
+                        </td>
+                    @else
+                        <td colspan="9" style="text-align: center;">
+                            <form method="POST" action="{{ route('payroll.run', ['employee' => $emp->employee_id, 'from' => $fromVal, 'to' => $toVal]) }}" style="margin: 0; display: inline-block;">
+                                @csrf
+                                <button type="submit" class="btn-primary" style="padding:.3rem 1rem; font-size:.75rem; border-radius:.375rem; font-weight:600;">
+                                    Run Payroll
+                                </button>
+                            </form>
+                        </td>
+                    @endif
                 </tr>
                 @endforeach
-
+ 
+                @if($payrolls->count() > 0)
                 {{-- Totals row --}}
                 <tr style="background:#f1f5f9; font-weight:600;">
                     <td colspan="3" style="padding:1rem 1.5rem; border-right:1px solid #cbd5e1; color:#0f172a;">TOTALS</td>
@@ -163,62 +181,11 @@
                     <td style="padding:1rem 1.5rem; border-right:1px solid #cbd5e1; color:#059669;">₱{{ number_format($totalNet, 2) }}</td>
                     <td style="padding:1rem 1.5rem;"></td>
                 </tr>
-            </tbody>
-        </table>
-    </div>
-    @else
-    {{-- No payroll records yet — show the employee list instead --}}
-    <div class="employee-table-container">
-        @if(!$employees->count())
-        <div class="empty-payroll">
-            <i data-lucide="inbox" style="width:40px; height:40px; margin-bottom:.75rem; opacity:.4;"></i>
-            <p style="font-weight:600; margin-bottom:.25rem;">No payroll records found.</p>
-            <p>Run payroll from the controller or use the Generate button to create records.</p>
-        </div>
-        @endif
-
-        {{-- Employee roster for reference --}}
-        @if($employees->count())
-        <table class="employee-table" id="payrollTable" style="font-size:0.75rem;">
-            <thead>
-                <tr>
-                    <th>Employee</th>
-                    <th>Department</th>
-                    <th>Position</th>
-                    <th>Employment Status</th>
-                    <th>Salary Rate</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($employees as $emp)
-                @php
-                    $name = trim($emp->first_name . ' ' . $emp->last_name);
-                    $init = strtoupper(substr($name, 0, 1));
-                @endphp
-                <tr class="payroll-row"
-                    data-name="{{ strtolower($name) }}"
-                    data-dept="{{ $emp->department?->department_name ?? '' }}">
-                    <td class="employee-id">
-                        <div class="employee-name-cell">
-                            <img src="{{ $emp->photo_url }}" alt="" class="employee-avatar" style="object-fit: cover;">
-                            <div><p class="employee-name">{{ $name }}</p></div>
-                        </div>
-                    </td>
-                    <td>{{ $emp->department?->department_name ?? '—' }}</td>
-                    <td>{{ $emp->position?->position_name ?? '—' }}</td>
-                    <td>
-                        <span class="badge {{ in_array($emp->employment_status, ['Regular', 'Probationary', 'Contractual']) ? 'badge-active' : 'badge-inactive' }}">
-                            {{ $emp->employment_status ?? 'Unknown' }}
-                        </span>
-                    </td>
-                    <td>₱{{ number_format($emp->salary_rate, 2) }}</td>
-                </tr>
-                @endforeach
+                @endif
             </tbody>
         </table>
         @endif
     </div>
-    @endif
 
 </div>
 @endsection

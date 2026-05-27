@@ -40,7 +40,12 @@ class PositionController extends Controller
 
     public function destroy(Position $position)
     {
+        if ($position->employees()->count() > 0) {
+            return redirect()->route('position.index')->with('error', 'Cannot delete position because it has linked employees.');
+        }
         $position->delete();
-        return redirect()->route('position.index')->with('success', 'Position deleted successfully.');
+        
+        return redirect()->route('position.index')
+        ->with('success', 'Position deleted successfully.');
     }
 }

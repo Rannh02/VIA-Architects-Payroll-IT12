@@ -18,6 +18,9 @@ return new class extends Migration
             $table->time('time_out');
             $table->decimal('overtime_hours', 15, 2);
             $table->decimal('total_hours', 15, 2);
+            $table->enum('status', ['Present', 'Absent', 'Late', 'Undertime'])->default('Present');
+            $table->integer('late_minutes')->default(0);
+            $table->integer('undertime_minutes')->default(0);
             $table->unsignedBigInteger('employee_id');
             $table->foreign('employee_id')->references('employee_id')->on('employee')->onDelete('cascade');
             $table->timestamps();

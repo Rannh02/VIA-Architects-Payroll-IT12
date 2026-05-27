@@ -179,6 +179,11 @@
                             <span class="sidebar-text">Manage Employees</span>
                         </a>
 
+                        <a href="{{ route('attendance.index') }}"
+                            class="sidebar-link {{ request()->routeIs('attendance.index') ? 'sidebar-link-active' : '' }}">
+                            <i data-lucide="calendar" class="h-5 w-5"></i>
+                            <span class="sidebar-text">Attendance</span>
+
                         <a href="{{ route('department.index')}}"
                             class="sidebar-link {{ request()->routeIs('department.index') ? 'sidebar-link-active' : '' }}">
                             <i data-lucide="briefcase" class="h-5 w-5"></i>

@@ -26,12 +26,37 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Fetch dynamic payroll expense data (last 6 months rolling)
+        $payrollLabels = [];
+        $payrollData = [];
+        
+        for ($i = 5; $i >= 0; $i--) {
+            $month = Carbon::now()->subMonths($i);
+            $payrollLabels[] = $month->format('M');
+            
+            // Sum gross_pay for each month
+            $monthlyExpense = Payroll::whereYear('payroll_date', $month->year)
+                ->whereMonth('payroll_date', $month->month)
+                ->sum('gross_pay');
+                
+            $payrollData[] = (float)$monthlyExpense;
+        }
+
+        // Fetch dynamic leave status counts
+        $approvedLeaves = Leave_Request::where('status', 'approved')->count();
+        $pendingLeaves = Leave_Request::where('status', 'pending')->count();
+        $rejectedLeaves = Leave_Request::where('status', 'rejected')->count();
+        $leaveChartData = [$approvedLeaves, $pendingLeaves, $rejectedLeaves];
+
         return view('admin.dashboard.index', compact(
             'totalEmployees',
             'payrollsProcessed',
             'pendingApprovals',
             'totalDepartments',
-            'recentActivities'
+            'recentActivities',
+            'payrollLabels',
+            'payrollData',
+            'leaveChartData'
         ));
     }
 
@@ -39,6 +64,12 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         $employee = $user->employee;
+        $todayAttendance = null;
+        if ($employee) {
+            $todayAttendance = Attendance::where('employee_id', $employee->employee_id)
+                ->where('date', Carbon::now()->toDateString())
+                ->first();
+        }
 
         // Default deduction values
         $deductionData = [
@@ -87,16 +118,25 @@ class DashboardController extends Controller
                 ->whereBetween('date', [$startOfMonth, $endOfMonth])
                 ->get();
 
-            $stats['attendance'] = $attendances->count(); // Total present days recorded
-            // For absences, we might need a more complex check or a field in employee
-            // For now, let's just count from attendance table if status exists
-            
-            // Assuming we have overtime_hours in attendance
+            $stats['attendance'] = $attendances->filter(function ($att) {
+                return strtolower(trim($att->status)) !== 'absent';
+            })->count();
+
+            $stats['absences'] = $attendances->filter(function ($att) {
+                return strtolower(trim($att->status)) === 'absent';
+            })->count();
+
+            $stats['late'] = $attendances->filter(function ($att) {
+                return (int)$att->late_minutes > 0;
+            })->count();
+
             $stats['overtime'] = $attendances->sum('overtime_hours');
-            
+
             // For the chart
-            $attendanceSummary['present'] = $attendances->count();
-            $attendanceSummary['ot'] = $stats['overtime'];
+            $attendanceSummary['present'] = $stats['attendance'];
+            $attendanceSummary['absent']  = $stats['absences'];
+            $attendanceSummary['late']    = $stats['late'];
+            $attendanceSummary['ot']      = $stats['overtime'];
 
             // Financial Summary (Monthly Payroll for the current year)
             $financialData = [];
@@ -113,10 +153,16 @@ class DashboardController extends Controller
             
             $latestPayrollAmount = $latestPayroll ? $latestPayroll->net_pay : 0;
             $ytdPayroll = array_sum($financialData);
+
+            $payrolls = Payroll::with('deductions')
+                ->where('employee_id', $employee->employee_id)
+                ->orderBy('payroll_period_end', 'desc')
+                ->get();
         } else {
             $financialData = array_fill(0, 12, 0);
             $latestPayrollAmount = 0;
             $ytdPayroll = 0;
+            $payrolls = collect();
         }
 
         return view('user.dashboard.index', compact(
@@ -127,7 +173,9 @@ class DashboardController extends Controller
             'attendanceSummary', 
             'financialData', 
             'latestPayrollAmount', 
-            'ytdPayroll'
+            'ytdPayroll',
+            'payrolls',
+            'todayAttendance'
         ));
     }
 }

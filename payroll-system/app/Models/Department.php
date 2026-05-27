@@ -15,4 +15,9 @@ class Department extends Model
         'description',
         'status',
     ];
+
+    public function positions()
+    {
+        return $this->hasMany(Position::class, 'department_id');
+    }
 }

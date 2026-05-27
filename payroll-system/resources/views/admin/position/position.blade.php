@@ -20,18 +20,7 @@
         </button>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">
-            <i data-lucide="check-circle"></i> {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-error">
-            <i data-lucide="alert-circle"></i>
-            <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
+    <x-alert />
 
     <div class="department-table-container">
         <table class="department-table">
@@ -40,7 +29,7 @@
                     <th>Code</th>
                     <th>Position Name</th>
                     <th>Department</th>
-                    <th>Basic Salary</th>
+                    <th>Monthly Salary</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -115,7 +104,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Basic Salary (₱) <span class="required">*</span></label>
+                    <label>Monthly Salary (₱) <span class="required">*</span></label>
                     <input type="number" step="0.01" name="basic_salary" class="form-input" placeholder="e.g. 25000.00" value="{{ old('basic_salary') }}" required>
                 </div>
             </div>
