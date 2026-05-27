@@ -126,7 +126,9 @@ Route::middleware(['auth'])->group(function () {
 
     //route for pagibig controller
     Route::get('/pagibig', [PagibigController::class, 'index'])->name('pagibig.index');
-    Route::put('/pagibig', [PagibigController::class, 'update'])->name('pagibig.update');
+    Route::post('/pagibig', [PagibigController::class, 'store'])->name('pagibig.store');
+    Route::put('/pagibig/{pagibig}', [PagibigController::class, 'update'])->name('pagibig.update');
+    Route::delete('/pagibig/{pagibig}', [PagibigController::class, 'destroy'])->name('pagibig.destroy');
 
     //route for tax controller
     Route::get('/tax/index', [TaxController::class, 'index'])->name('tax.index');
@@ -135,7 +137,6 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/tax/{tax}', [TaxController::class, 'destroy'])->name('tax.destroy');
 
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
-    Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview']);
 
     Route::get('/approval_workflow', [LeaveRequestController::class, 'index'])->name('approval_workflow.index');
     Route::patch('/approval_workflow/{leaveRequest}/status', [LeaveRequestController::class, 'updateStatus'])->name('approval_workflow.status');
