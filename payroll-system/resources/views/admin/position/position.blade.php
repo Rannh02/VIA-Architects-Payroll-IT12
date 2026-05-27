@@ -22,8 +22,8 @@
 
     <x-alert />
 
-    <div class="department-table-container">
-        <table class="department-table">
+    <div class="position-table-container">
+        <table class="position-table">
             <thead>
                 <tr>
                     <th>Code</th>
@@ -59,7 +59,7 @@
                                 <form action="{{ route('position.destroy', $pos->position_id) }}" method="POST"
                                     onsubmit="return confirm('Delete this position?')">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="department-action-link delete-link">Delete</button>
+                                    <button type="submit" class="position-action-link delete-link">Delete</button>
                                 </form>
                             </div>
                         </td>

@@ -61,39 +61,38 @@ Route::post('/login', function (Illuminate\Http\Request $request) {
     ])->onlyInput('email');
 });
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-    // route for user dashboard all in sidebar
+    // USER ROUTES (Accessible by both Employees and Admins)
     Route::get('/user-dashboard', [DashboardController::class, 'userIndex'])->name('user.dashboard');
-
-    // Route::get('/attendance', function () {
-    //     return view('user.attendance.index');
-    // })->name('user.attendance');
-
-    //employee attendance view only
+    
     Route::get('/my-attendance', [AttendanceController::class, 'myAttendance'])->name('user.attendance');
     Route::get('/my-attendance/report', [AttendanceController::class, 'report'])->name('user.attendance.report');
     
     Route::get('/payslip', [PayrollController::class, 'myPayslip'])->name('user.payslip');
-    Route::post('/payroll/run/{employee}/{from}/{to}', [PayrollController::class, 'runForEmployee'])->name('payroll.run');
-    Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview'])->name('payroll.payslip.preview');
 
     Route::get('/leave_form', [LeaveController::class, 'showForm'])->name('user.leave_form');
     Route::post('/leave_form', [LeaveController::class, 'store'])->name('user.leave_form.store');
-
     Route::get('/my-requests', [LeaveRequestController::class, 'myRequests'])->name('user.my_requests');
 
-    //route for manual attendance for employee
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
-
-    // User clock-in/out and day status routes
+    
     Route::post('/my-attendance/clock-in', [AttendanceController::class, 'userClockIn'])->name('user.clock_in');
     Route::post('/my-attendance/clock-out', [AttendanceController::class, 'userClockOut'])->name('user.clock_out');
     Route::get('/my-attendance/day-status', [AttendanceController::class, 'getDayStatus'])->name('user.day_status');
 
+    Route::get('/profile/settings', function () {
+        if (Illuminate\Support\Facades\Auth::user()->role === 'admin') {
+            return view('admin.settings.index');
+        }
+        return view('user.settings.index');
+    })->name('profile.settings');
+});
 
-    // route for employee controller
+Route::middleware(['auth', 'admin'])->group(function () {
+    // ADMIN ROUTES (Strictly for Admins only)
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Employees Management
     Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
     Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
     Route::get('/employees/archived', [EmployeeController::class, 'archived'])->name('employees.archived');
@@ -102,57 +101,52 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/employees/{id}/restore', [EmployeeController::class, 'restore'])->name('employees.restore');
     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
 
-    // route for department controller
+    // Departments
     Route::get('/department/index', [DepartmentController::class, 'index'])->name('department.index');
     Route::post('/department', [DepartmentController::class, 'store'])->name('department.store');
     Route::delete('/department/{department}', [DepartmentController::class, 'destroy'])->name('department.destroy');
 
-    // route for position controller
+    // Positions
     Route::get('/positions/index', [PositionController::class, 'index'])->name('position.index');
     Route::post('/positions', [PositionController::class, 'store'])->name('position.store');
     Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('position.destroy');
 
-    // route for sss controller
+    // Deductions & Contributions
     Route::get('/sss/index', [SssController::class, 'index'])->name('sss.index');
     Route::post('/sss', [SssController::class, 'store'])->name('sss.store');
     Route::put('/sss/{sss}', [SssController::class, 'update'])->name('sss.update');
     Route::delete('/sss/{sss}', [SssController::class, 'destroy'])->name('sss.destroy');
 
-    //route for philhealth controller
     Route::get('/philhealth/index', [PhilhealthController::class, 'index'])->name('philhealth.index');
     Route::post('/philhealth', [PhilhealthController::class, 'store'])->name('philhealth.store');
     Route::put('/philhealth/{philhealth}', [PhilhealthController::class, 'update'])->name('philhealth.update');
     Route::delete('/philhealth/{philhealth}', [PhilhealthController::class, 'destroy'])->name('philhealth.destroy');
 
-    //route for pagibig controller
     Route::get('/pagibig', [PagibigController::class, 'index'])->name('pagibig.index');
-    Route::put('/pagibig', [PagibigController::class, 'update'])->name('pagibig.update');
+    Route::post('/pagibig', [PagibigController::class, 'store'])->name('pagibig.store');
+    Route::put('/pagibig/{pagibig}', [PagibigController::class, 'update'])->name('pagibig.update');
+    Route::delete('/pagibig/{pagibig}', [PagibigController::class, 'destroy'])->name('pagibig.destroy');
 
-    //route for tax controller
     Route::get('/tax/index', [TaxController::class, 'index'])->name('tax.index');
     Route::post('/tax', [TaxController::class, 'store'])->name('tax.store');
     Route::put('/tax/{tax}', [TaxController::class, 'update'])->name('tax.update');
     Route::delete('/tax/{tax}', [TaxController::class, 'destroy'])->name('tax.destroy');
 
+    // Payroll Management
+    Route::post('/payroll/run/{employee}/{from}/{to}', [PayrollController::class, 'runForEmployee'])->name('payroll.run');
+    Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview'])->name('payroll.payslip.preview');
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
-    Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview']);
 
+    // Leave Approvals & Workflow
     Route::get('/approval_workflow', [LeaveRequestController::class, 'index'])->name('approval_workflow.index');
     Route::patch('/approval_workflow/{leaveRequest}/status', [LeaveRequestController::class, 'updateStatus'])->name('approval_workflow.status');
-
     Route::post('/notifications/clear', [LeaveRequestController::class, 'clearNotifications'])->name('notifications.clear');
     Route::post('/notifications/mark-as-viewed', [LeaveRequestController::class, 'markAsViewed'])->name('notifications.viewed');
 
+    // Reports
     Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
     Route::get('/reports/details/{type}', [ReportsController::class, 'details'])->name('reports.details');
     Route::get('/reports/export/{type}', [ReportsController::class, 'export'])->name('reports.export');
-
-    Route::get('/profile/settings', function () {
-        if (Auth::user()->role === 'admin') {
-            return view('admin.settings.index');
-        }
-        return view('user.settings.index');
-    })->name('profile.settings');
 });
 
 Route::post('/profile/photo', [App\Http\Controllers\ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
