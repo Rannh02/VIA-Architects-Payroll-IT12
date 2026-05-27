@@ -51,15 +51,6 @@ class PayrollController extends Controller
         ));
     }
 
-    public function runForEmployee(
-        Employee $employee,
-        $from,
-        $to,
-        PayrollService $payrollService
-    ) {
-
-        /*attendance*/
-        $attendances = Attendance::where('employee_id', $employee->employee_id)
     public function runForEmployee(Employee $employee, $from, $to)
     {
         // Fetch Attendances
@@ -195,11 +186,6 @@ class PayrollController extends Controller
             'employee' => $employee,
             'payroll' => $payroll,
             'breakdown' => $breakdown,
-        ]);
-            'sss' => $sss,
-            'philhealth' => $philhealth,
-            'hdmf' => $hdmf,
-            'tax' => $tax,
         ]);
 
         return view('admin.payroll.payslip', compact(
