@@ -27,6 +27,8 @@ class PayrollController extends Controller
             ->latest()
             ->get();
 
+        $payrolls = Payroll::with('employee')->latest()->get();
+
         return view('admin.employees.payroll_run', compact('employees', 'payrolls'));
     }
 
@@ -34,16 +36,19 @@ class PayrollController extends Controller
     {
         $request->validate([
             'from' => 'required|date',
-            'to'   => 'required|date',
+            'to' => 'required|date',
         ]);
+
+        $from = $request->from;
+        $to = $request->to;
 
         $employees = Employee::where('status', 'active')->get();
 
-        return view('admin.payroll.summary', [
-            'employees' => $employees,
-            'from' => $request->from,
-            'to' => $request->to,
-        ]);
+        return view('admin.payroll.summary', compact(
+            'employees',
+            'from',
+            'to'
+        ));
     }
 
     public function runForEmployee(
@@ -55,6 +60,10 @@ class PayrollController extends Controller
 
         /*attendance*/
         $attendances = Attendance::where('employee_id', $employee->employee_id)
+    public function runForEmployee(Employee $employee, $from, $to)
+    {
+        // Fetch Attendances
+        $attendances = Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$from, $to])
             ->get();
 
@@ -65,11 +74,23 @@ class PayrollController extends Controller
         $absentDays = $attendances->filter(function ($att) {
             return strtolower(trim($att->status)) === 'absent';
         })->count();
+        // Calculate Working Days & Absences
+        $daysWorked = $attendances
+            ->where('status', 'Present')
+            ->count();
+
+        $absentDays = $attendances
+            ->where('status', 'Absent')
+            ->count();
 
         $lateMinutes = $attendances->sum('late_minutes');
         $undertimeMinutes = $attendances->sum('undertime_minutes');
+        $totalLateMinutes = $attendances->sum('late_minutes');
+
+        $totalUndertimeMinutes = $attendances->sum('undertime_minutes');
 
         /*salary computation*/
+        // Salary Rates
         $dailyRate = $employee->daily_rate;
         $totalDays = $daysWorked + $absentDays;
         $basicSalary = $dailyRate * $totalDays;
@@ -77,9 +98,17 @@ class PayrollController extends Controller
         $hourlyRate = $dailyRate / 8;
         $minuteRate = $hourlyRate / 60;
 
+        // Earnings
+        $basicSalary = $dailyRate * $daysWorked;
+
+        // Deductions
         $absenceDeduction = $dailyRate * $absentDays;
         $lateDeduction = $minuteRate * $lateMinutes;
         $undertimeDeduction = $minuteRate * $undertimeMinutes;
+
+        $lateDeduction = $minuteRate * $totalLateMinutes;
+
+        $undertimeDeduction = $minuteRate * $totalUndertimeMinutes;
 
         /*government contributions*/
         $monthlySalary = $employee->salary_rate ?? ($employee->position->basic_salary ?? 0);
@@ -90,19 +119,30 @@ class PayrollController extends Controller
         $pagibig = $breakdown['pagibig']['employee_share'] ?? 0;
 
         /*total deductions*/
+        // Government Contributions
+        $sss = 300;
+        $philhealth = 200;
+        $hdmf = 100;
+        $tax = 500;
+
         $totalDeductions =
             $absenceDeduction +
             $lateDeduction +
             $undertimeDeduction +
             $sss +
             $philhealth +
-            $pagibig;
+            $hdmf +
+            $tax;
 
         /*net pay*/
         $grossPay = $basicSalary;
         $netPay = $grossPay - $totalDeductions;
+        $grossSalary = $basicSalary;
+
+        $netPay = $grossSalary - $totalDeductions;
 
         /*save payroll record*/
+        // Save Payroll
         $payroll = Payroll::create([
             'employee_id' => $employee->employee_id,
 
@@ -114,6 +154,14 @@ class PayrollController extends Controller
             'overtime_pay' => 0,
             'gross_pay' => $grossPay,
 
+            'employee_id' => $employee->id,
+            'from_date' => $from,
+            'to_date' => $to,
+            'days_worked' => $daysWorked,
+            'absent_days' => $absentDays,
+            'late_minutes' => $totalLateMinutes,
+            'undertime_minutes' => $totalUndertimeMinutes,
+            'gross_salary' => $grossSalary,
             'total_deductions' => $totalDeductions,
             'net_pay' => $netPay,
         ]);
@@ -148,6 +196,16 @@ class PayrollController extends Controller
             'payroll' => $payroll,
             'breakdown' => $breakdown,
         ]);
+            'sss' => $sss,
+            'philhealth' => $philhealth,
+            'hdmf' => $hdmf,
+            'tax' => $tax,
+        ]);
+
+        return view('admin.payroll.payslip', compact(
+            'employee',
+            'payroll'
+        ));
     }
 
     // ─────────────────────────────────────────────

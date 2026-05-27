@@ -126,9 +126,8 @@ Route::middleware(['auth'])->group(function () {
 
     //route for pagibig controller
     Route::get('/pagibig', [PagibigController::class, 'index'])->name('pagibig.index');
-    Route::post('/pagibig', [PagibigController::class, 'store'])->name('pagibig.store');
-    Route::put('/pagibig/update', [PagibigController::class, 'update'])->name('pagibig.update');
-    Route::delete('/pagibig/{pagibig}', [PagibigController::class, 'destroy'])->name('pagibig.destroy');
+    Route::put('/pagibig', [PagibigController::class, 'update'])->name('pagibig.update');
+
     //route for tax controller
     Route::get('/tax/index', [TaxController::class, 'index'])->name('tax.index');
     Route::post('/tax', [TaxController::class, 'store'])->name('tax.store');

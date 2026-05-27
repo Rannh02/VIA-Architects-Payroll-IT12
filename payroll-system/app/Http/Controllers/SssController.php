@@ -10,18 +10,17 @@ class SssController extends Controller
     public function index()
     {
         $sss = Sss::all();
-
         return view('admin.Government Contribution.sss.index', compact('sss'));
     }
 
     public function create()
     {
-        return view('admin.Government Contribution.sss.create');
+        return view('admin.Government Contribution.sss.index');
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'sss_range_from'        => 'required|numeric',
             'sss_range_to'          => 'required|numeric',
             'monthly_salary_credit' => 'required|numeric',
@@ -29,12 +28,7 @@ class SssController extends Controller
             'employer_share'        => 'required|numeric',
         ]);
 
-        // Automatically compute total contribution
-        $validated['total_contribution'] =
-            $validated['employee_share'] +
-            $validated['employer_share'];
-
-        Sss::create($validated);
+        Sss::create($request->all());
 
         return redirect()->route('sss.index')
             ->with('success', 'SSS contribution added successfully.');
@@ -42,17 +36,17 @@ class SssController extends Controller
 
     public function show(Sss $sss)
     {
-        return view('admin.Government Contribution.sss.show', compact('sss'));
+        return view('admin.Government Contribution.sss.index', compact('sss'));
     }
 
     public function edit(Sss $sss)
     {
-        return view('admin.Government Contribution.sss.edit', compact('sss'));
+        return view('admin.Government Contribution.sss.index', compact('sss'));
     }
 
     public function update(Request $request, Sss $sss)
     {
-        $validated = $request->validate([
+        $request->validate([
             'sss_range_from'        => 'required|numeric',
             'sss_range_to'          => 'required|numeric',
             'monthly_salary_credit' => 'required|numeric',
@@ -60,12 +54,7 @@ class SssController extends Controller
             'employer_share'        => 'required|numeric',
         ]);
 
-        // Recompute total contribution
-        $validated['total_contribution'] =
-            $validated['employee_share'] +
-            $validated['employer_share'];
-
-        $sss->update($validated);
+        $sss->update($request->all());
 
         return redirect()->route('sss.index')
             ->with('success', 'SSS contribution updated successfully.');
@@ -79,3 +68,4 @@ class SssController extends Controller
             ->with('success', 'SSS contribution deleted successfully.');
     }
 }
+
