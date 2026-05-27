@@ -72,9 +72,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/leave_form', [LeaveController::class, 'showForm'])->name('user.leave_form');
     Route::post('/leave_form', [LeaveController::class, 'store'])->name('user.leave_form.store');
     Route::get('/my-requests', [LeaveRequestController::class, 'myRequests'])->name('user.my_requests');
-
-    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
-    Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
     
     Route::post('/my-attendance/clock-in', [AttendanceController::class, 'userClockIn'])->name('user.clock_in');
     Route::post('/my-attendance/clock-out', [AttendanceController::class, 'userClockOut'])->name('user.clock_out');
@@ -136,6 +133,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/payroll/run/{employee}/{from}/{to}', [PayrollController::class, 'runForEmployee'])->name('payroll.run');
     Route::get('/payroll/payslip-preview', [PayrollController::class, 'payslipPreview'])->name('payroll.payslip.preview');
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+
+    // Attendance Management
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
 
     // Leave Approvals & Workflow
     Route::get('/approval_workflow', [LeaveRequestController::class, 'index'])->name('approval_workflow.index');

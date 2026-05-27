@@ -72,7 +72,6 @@ class PagibigController extends Controller
             'maximum_contribution' => 'required | numeric',
         ]);
 
-        $pagibig = Pagibig::all();
         $pagibig->update($request->all());
 
         
