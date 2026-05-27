@@ -65,19 +65,19 @@ class PagibigController extends Controller
     public function update(Request $request, Pagibig $pagibig)
     {
         $request->validate([
-            'salary_from' => 'required|numeric',
-            'salary_to' => 'required|numeric',
-            'employee_rate' => 'required|numeric',
-            'employer_rate' => 'required|numeric',
-            'maximum_contribution' => 'required|numeric',
+            'salary_from' => 'required | numeric',
+            'salary_to' => 'required | numeric',
+            'employee_rate' => 'required | numeric',
+            'employer_rate' => 'required | numeric',
+            'maximum_contribution' => 'required | numeric',
         ]);
 
-        $pagibig->update($request->only([
-            'salary_from', 'salary_to', 'employee_rate', 'employer_rate', 'maximum_contribution'
-        ]));
+        $pagibig = Pagibig::all();
+        $pagibig->update($request->all());
 
+        
         return redirect()->route('pagibig.index')
-            ->with('success', 'Pagibig rates updated successfully');
+            ->with('success', 'Pag-IBIG bracket updated successfully.');
     }
 
     /**
