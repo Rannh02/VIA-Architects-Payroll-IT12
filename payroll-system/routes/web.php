@@ -60,8 +60,8 @@ Route::post('/login', function (Illuminate\Http\Request $request) {
         'email' => 'The provided credentials do not match our records.',
     ])->onlyInput('email');
 });
-Route::middleware(['auth'])->group(function () {
-    // USER ROUTES (Accessible by both Employees and Admins)
+Route::middleware(['auth', 'employee'])->group(function () {
+    // EMPLOYEE ROUTES (Strictly for Employees only)
     Route::get('/user-dashboard', [DashboardController::class, 'userIndex'])->name('user.dashboard');
     
     Route::get('/my-attendance', [AttendanceController::class, 'myAttendance'])->name('user.attendance');
@@ -77,6 +77,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/my-attendance/clock-out', [AttendanceController::class, 'userClockOut'])->name('user.clock_out');
     Route::get('/my-attendance/day-status', [AttendanceController::class, 'getDayStatus'])->name('user.day_status');
 
+});
+
+// SHARED ROUTES (Accessible by both Employees and Admins)
+Route::middleware(['auth'])->group(function () {
     Route::get('/profile/settings', function () {
         if (Illuminate\Support\Facades\Auth::user()->role === 'admin') {
             return view('admin.settings.index');
