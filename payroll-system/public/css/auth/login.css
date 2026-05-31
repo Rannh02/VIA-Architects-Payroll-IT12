@@ -295,6 +295,24 @@ body {
     text-decoration: underline;
 }
 
+/* Validation Errors */
+.error-message {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ef4444; /* tailwind red-500 */
+}
+
+.form-input.is-invalid {
+    border-color: #ef4444;
+}
+
+.form-input.is-invalid:focus {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+}
+
 /* SVG Icons Styling */
 svg {
     fill: none;

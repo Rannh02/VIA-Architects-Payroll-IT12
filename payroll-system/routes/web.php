@@ -24,8 +24,38 @@ Route::get('/login', function () {
 })->name('login');
 
 Route::get('/register', function () {
-    return "Registration Page Placeholder";
+    return view('auth.register');
 })->name('register');
+
+Route::post('/register', function (Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'first_name' => ['required', 'string', 'max:255'],
+        'middle_name' => ['nullable', 'string', 'max:255'],
+        'last_name' => ['required', 'string', 'max:255'],
+        'suffix' => ['nullable', 'string', 'max:50'],
+        'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+        'password' => ['required', 'string', 'min:8', 'confirmed'],
+    ]);
+
+    $nameParts = array_filter([
+        $validated['first_name'],
+        $validated['middle_name'] ?? null,
+        $validated['last_name'],
+        $validated['suffix'] ?? null,
+    ]);
+    $fullName = implode(' ', $nameParts);
+
+    $user = \App\Models\User::create([
+        'name' => $fullName,
+        'email' => $validated['email'],
+        'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+        'role' => 'admin',
+    ]);
+
+    \Illuminate\Support\Facades\Auth::login($user);
+
+    return redirect()->intended(route('dashboard'));
+})->name('register.store');
 
 Route::get('/password-reset', function () {
     return view('auth.forgot-password');
