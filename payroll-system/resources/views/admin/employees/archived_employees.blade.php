@@ -18,7 +18,7 @@
                 </p>
             </div>
             <div>
-                <a href="{{ route('employees.index') }}" class="btn-secondary" style="display: flex; align-items: center; gap: 0.5rem; background: white; border: 1px solid #e2e8f0; padding: 0.625rem 1.25rem; border-radius: 0.75rem; font-weight: 600; color: #64748b; transition: all 0.2s;">
+                <a href="{{ route('employees.index') }}" class="btn-secondary" title="Back to active employees">
                     <i data-lucide="users" class="h-4 w-4"></i>
                     Back to Active Employees
                 </a>

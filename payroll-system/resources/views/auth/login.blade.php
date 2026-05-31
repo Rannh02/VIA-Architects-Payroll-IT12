@@ -37,6 +37,12 @@
                 <p class="brand-subtitle">Payroll Management</p>
             </div>
 
+            @if (session('success'))
+                <div class="alert alert-success" style="margin: 0 0 1rem; padding: 1rem; border-radius: 0.5rem; background: #e6ffed; color: #034d17; border: 1px solid #90ee90;">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             <form action="{{ route('login') }}" method="POST">
                 @csrf
                 <div class="form-group">

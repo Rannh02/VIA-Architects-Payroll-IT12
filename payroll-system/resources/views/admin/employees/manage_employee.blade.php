@@ -19,11 +19,11 @@
                 </p>
             </div>
             <div style="display: flex; gap: 1rem;">
-                <a href="{{ route('employees.archived') }}" class="btn-secondary" style="display: flex; align-items: center; gap: 0.5rem; background: white; border: 1px solid #e2e8f0; padding: 0.625rem 1.25rem; border-radius: 0.75rem; font-weight: 600; color: #64748b; transition: all 0.2s;">
+                <a href="{{ route('employees.archived') }}" class="btn-secondary" title="View archived employees">
                     <i data-lucide="archive" class="h-4 w-4"></i>
                     View Archives
                 </a>
-                <a href="{{ route('employees.create') }}" class="btn-primary" style="display: flex; align-items: center; gap: 0.5rem; background: #3b82f6; color: white; padding: 0.625rem 1.25rem; border-radius: 0.75rem; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2); transition: all 0.2s;">
+                <a href="{{ route('employees.create') }}" class="btn-primary" title="Add a new employee" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; cursor: pointer;">
                     <i data-lucide="user-plus" class="h-4 w-4"></i>
                     Add New Employee
                 </a>
@@ -508,7 +508,7 @@
                                     <label class="form-label">Street Address:</label>
                                     <input type="text" id="edit_current_street_address" name="current_street_address" class="form-input" placeholder="Unit, House No., Street, Subdivision">
                                 </div>
-                                <div class="form-row-3">
+                                <div class="form-row-4">
                                     <div class="form-group">
                                         <label class="form-label">Barangay:</label>
                                         <input type="text" id="edit_current_barangay" name="current_barangay" class="form-input">
@@ -521,6 +521,10 @@
                                         <label class="form-label">Province:</label>
                                         <input type="text" id="edit_current_province" name="current_province" class="form-input">
                                     </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Postal Code:</label>
+                                        <input type="text" id="edit_current_zip_code" name="current_zip_code" class="form-input" maxlength="10">
+                                    </div>
                                 </div>
                             </div>
 
@@ -530,7 +534,7 @@
                                     <label class="form-label">Street Address:</label>
                                     <input type="text" id="edit_permanent_street_address" name="permanent_street_address" class="form-input">
                                 </div>
-                                <div class="form-row-3">
+                                <div class="form-row-4">
                                     <div class="form-group">
                                         <label class="form-label">Barangay:</label>
                                         <input type="text" id="edit_permanent_barangay" name="permanent_barangay" class="form-input">
@@ -542,6 +546,10 @@
                                     <div class="form-group">
                                         <label class="form-label">Province:</label>
                                         <input type="text" id="edit_permanent_province" name="permanent_province" class="form-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Postal Code:</label>
+                                        <input type="text" id="edit_permanent_zip_code" name="permanent_zip_code" class="form-input" maxlength="10">
                                     </div>
                                 </div>
                             </div>
@@ -709,11 +717,13 @@
             document.getElementById('edit_current_barangay').value = data.current_barangay || '';
             document.getElementById('edit_current_city').value = data.current_city_municipality || '';
             document.getElementById('edit_current_province').value = data.current_province || '';
+            document.getElementById('edit_current_zip_code').value = data.current_zip_code || '';
             
             document.getElementById('edit_permanent_street_address').value = data.permanent_street_address || '';
             document.getElementById('edit_permanent_barangay').value = data.permanent_barangay || '';
             document.getElementById('edit_permanent_city').value = data.permanent_city_municipality || '';
             document.getElementById('edit_permanent_province').value = data.permanent_province || '';
+            document.getElementById('edit_permanent_zip_code').value = data.permanent_zip_code || '';
             
             document.getElementById('edit_sss_input').value = data.sss_num || '';
             document.getElementById('edit_philhealth_input').value = data.philhealth_num || '';

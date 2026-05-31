@@ -193,7 +193,7 @@
                                 placeholder="Unit, House No., Street, Subdivision"
                                 value="{{ old('current_street_address') }}">
                         </div>
-                        <div class="form-row-3">
+                        <div class="form-row-4">
                             <div class="form-group">
                                 <label class="form-label">Barangay:</label>
                                 <input type="text" name="current_barangay" class="form-input"
@@ -208,6 +208,11 @@
                                 <input type="text" name="current_province" class="form-input"
                                     value="{{ old('current_province') }}">
                             </div>
+                            <div class="form-group">
+                                <label class="form-label">Postal Code:</label>
+                                <input type="text" name="current_zip_code" class="form-input"
+                                    value="{{ old('current_zip_code') }}" maxlength="10">
+                            </div>
                         </div>
                     </div>
 
@@ -220,7 +225,7 @@
                             <input type="text" name="permanent_street_address" class="form-input"
                                 value="{{ old('permanent_street_address') }}">
                         </div>
-                        <div class="form-row-3">
+                        <div class="form-row-4">
                             <div class="form-group">
                                 <label class="form-label">Barangay:</label>
                                 <input type="text" name="permanent_barangay" class="form-input"
@@ -235,6 +240,11 @@
                                 <label class="form-label">Province:</label>
                                 <input type="text" name="permanent_province" class="form-input"
                                     value="{{ old('permanent_province') }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Postal Code:</label>
+                                <input type="text" name="permanent_zip_code" class="form-input"
+                                    value="{{ old('permanent_zip_code') }}" maxlength="10">
                             </div>
                         </div>
                     </div>

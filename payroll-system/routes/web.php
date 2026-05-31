@@ -52,9 +52,8 @@ Route::post('/register', function (Illuminate\Http\Request $request) {
         'role' => 'admin',
     ]);
 
-    \Illuminate\Support\Facades\Auth::login($user);
-
-    return redirect()->intended(route('dashboard'));
+    // Do not auto-login after registration. Send the user to login first.
+    return redirect()->route('login')->with('success', 'Registration successful! Please log in.');
 })->name('register.store');
 
 Route::get('/password-reset', function () {
@@ -73,8 +72,10 @@ Route::post('/login', function (Illuminate\Http\Request $request) {
         'password' => ['required'],
     ]);
 
-    if (Illuminate\Support\Facades\Auth::attempt($credentials)) {
-        \Illuminate\Support\Facades\Log::info('Login successful for: ' . $request->email);
+    $remember = $request->boolean('remember');
+
+    if (Illuminate\Support\Facades\Auth::attempt($credentials, $remember)) {
+        \Illuminate\Support\Facades\Log::info('Login successful for: ' . $request->email . ' (remember=' . ($remember ? 'true' : 'false') . ')');
         $request->session()->regenerate();
 
         $user = Illuminate\Support\Facades\Auth::user();
